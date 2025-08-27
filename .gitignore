@@ -35,3 +35,6 @@ docker-compose.override.yml
 
 # Archive directories (empty)
 data/archives/memory_dumps/
+
+# Game files (large binaries not suitable for git)
+data/pd2/
