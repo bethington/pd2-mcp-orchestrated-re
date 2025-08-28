@@ -18,6 +18,7 @@ RUN dpkg --add-architecture i386 && \
     curl \
     unzip \
     gdb \
+    gdb-multiarch \
     strace \
     ltrace \
     psmisc \
@@ -32,6 +33,10 @@ RUN dpkg --add-architecture i386 && \
     procps \
     imagemagick \
     scrot \
+    binutils \
+    hexdump \
+    xxd \
+    valgrind \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies for memory scanning and MCP server
@@ -47,20 +52,26 @@ ENV DISPLAY=:1
 # Initialize Wine
 RUN wine wineboot --init
 
-# Create directories
-RUN mkdir -p /game /screenshots /memory_dumps /sessions /home/wine /var/log/supervisor /var/run
+# Create directories for Wine debug integration
+RUN mkdir -p /game /screenshots /memory_dumps /sessions /home/wine /var/log/supervisor /var/run \
+    /sessions/debug_logs /sessions/api_traces /memory_dumps/wine_debug /memory_dumps/periodic \
+    /memory_dumps/event_triggered /sessions/documentation
 
 # Copy scripts and configuration
 COPY containers/d2-analysis/scripts/setup_wine.sh /usr/local/bin/
 COPY containers/d2-analysis/scripts/start_d2.sh /usr/local/bin/
+COPY containers/d2-analysis/scripts/debug_d2.sh /usr/local/bin/
 COPY containers/d2-analysis/scripts/capture_screenshot_hotkey.sh /usr/local/bin/
 COPY containers/d2-analysis/src/game_state_api_fixed.py /app/
 COPY containers/d2-analysis/src/diablo2_mcp_server.py /app/
 COPY containers/d2-analysis/src/diablo2_monitor.py /usr/local/bin/
 COPY containers/d2-analysis/src/simple_mcp_server.py /usr/local/bin/
+COPY containers/d2-analysis/src/wine_api_monitor.py /app/
+COPY containers/d2-analysis/src/memory_dump_scheduler.py /app/
+COPY containers/d2-analysis/src/realtime_analyzer.py /app/
 COPY containers/d2-analysis/config/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY containers/d2-analysis/config/fluxbox_keys /root/.fluxbox/keys
-RUN chmod +x /usr/local/bin/setup_wine.sh /usr/local/bin/start_d2.sh /usr/local/bin/capture_screenshot_hotkey.sh && \
+RUN chmod +x /usr/local/bin/setup_wine.sh /usr/local/bin/start_d2.sh /usr/local/bin/debug_d2.sh /usr/local/bin/capture_screenshot_hotkey.sh && \
     mkdir -p /root/.fluxbox
 
 # Copy shared platform modules and source code
@@ -78,7 +89,8 @@ COPY data/pd2 /game/pd2/
 # 3000 - HTTP health check endpoint
 # 3001 - Game State API
 # 8765 - MCP server (HTTP/SSE transport for Claude Desktop)
-EXPOSE 5900 3000 3001 8765
+# 8766 - Real-time analyzer WebSocket server
+EXPOSE 5900 3000 3001 8765 8766
 
 WORKDIR /game
 

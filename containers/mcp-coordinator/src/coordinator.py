@@ -20,6 +20,7 @@ sys.path.append('/app')
 from src.core.session_manager import SessionManager
 from src.core.event_bus import EventBus
 from claude.orchestrator import ClaudeOrchestrator
+from src.wine_debug_mcp_tools import WineDebugMCPTools
 
 logger = structlog.get_logger()
 
@@ -29,6 +30,12 @@ class MCPCoordinator:
         self.session_manager = SessionManager()
         self.event_bus = EventBus()
         self.claude_orchestrator = ClaudeOrchestrator()
+        
+        # Initialize Wine Debug MCP Tools
+        self.wine_debug_tools = WineDebugMCPTools(
+            dgraph_endpoint="http://dgraph-alpha:8080",
+            d2_analysis_url="http://d2-analysis:8765"
+        )
         
         self.registered_servers = {}
         self.active_sessions = {}
@@ -110,6 +117,27 @@ class MCPCoordinator:
         async def list_servers():
             """List all registered MCP servers"""
             return {"servers": self.registered_servers}
+            
+        @self.app.get("/mcp/tools")
+        async def list_wine_debug_tools():
+            """List available Wine debug MCP tools"""
+            return {"tools": self.wine_debug_tools.get_tools()}
+            
+        @self.app.post("/mcp/execute")
+        async def execute_wine_debug_tool(request: dict):
+            """Execute a Wine debug MCP tool"""
+            tool_name = request.get("tool")
+            arguments = request.get("arguments", {})
+            
+            if not tool_name:
+                raise HTTPException(status_code=400, detail="tool name required")
+            
+            try:
+                result = await self.wine_debug_tools.handle_tool_call(tool_name, arguments)
+                return {"status": "success", "result": result}
+            except Exception as e:
+                logger.error(f"Tool execution failed: {tool_name}", error=str(e))
+                raise HTTPException(status_code=500, detail=str(e))
             
     async def handle_realtime_analysis(self, websocket: WebSocket, message: dict):
         """Handle real-time analysis requests via WebSocket"""
