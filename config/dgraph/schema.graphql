@@ -1,15 +1,292 @@
-# Dgraph schema definition
-# Example:
-type Session {
+# Comprehensive Dgraph Schema for Diablo 2 Analysis
+# Designed to store complete understanding of game structures, functions, and behavior
+
+# ==================== DEBUG SESSIONS ====================
+type DebugSession {
   session_id: String! @id
-  start_time: DateTime
-  end_time: DateTime
+  session_name: String! @index(exact)
+  start_time: DateTime! @index(day)
+  end_time: DateTime @index(day)
+  wine_debug_channels: [String] @index(exact)
+  duration_minutes: Int
+  game_version: String @index(exact)
+  analysis_status: String @index(exact)
   findings: [Finding]
+  api_calls: [APICall]
+  memory_dumps: [MemoryDump]
+  network_packets: [NetworkPacket]
 }
 
+# ==================== FUNCTION ANALYSIS ====================
+type GameFunction {
+  function_id: String! @id
+  dll_name: String! @index(exact)
+  function_name: String! @index(exact)  
+  ordinal_number: Int @index(int)
+  virtual_address: String @index(exact)
+  signature: String
+  parameters: [FunctionParameter]
+  return_type: String
+  calling_convention: String
+  decompiled_code: String
+  assembly_code: String
+  confidence_level: Float @index(float)
+  validation_status: String @index(exact)
+  call_patterns: [CallPattern]
+  ghidra_analysis: GhidraAnalysis
+  wine_traces: [WineTrace]
+  documentation: FunctionDocumentation
+}
+
+type FunctionParameter {
+  param_id: String! @id
+  parameter_name: String! @index(exact)
+  parameter_type: String! @index(exact)
+  parameter_index: Int! @index(int)
+  description: String
+  possible_values: [String]
+  validation_patterns: [String]
+  observed_values: [ParameterObservation]
+  parent_function: GameFunction @reverse
+}
+
+type FunctionDocumentation {
+  doc_id: String! @id
+  function_ref: GameFunction @reverse
+  description: String
+  behavior_analysis: String
+  usage_examples: [String]
+  cross_references: [String]
+  last_updated: DateTime
+  confidence: Float
+}
+
+# ==================== MEMORY STRUCTURES ====================
+type GameStructure {
+  struct_id: String! @id
+  structure_name: String! @index(exact)
+  structure_size: Int! @index(int)
+  alignment: Int
+  description: String
+  fields: [StructureField]
+  instances_found: Int @index(int)
+  memory_layout: String
+  ghidra_correlation: GhidraStructure
+  validation_samples: [MemoryValidation]
+  usage_context: [String]
+}
+
+type StructureField {
+  field_id: String! @id
+  field_name: String! @index(exact)
+  field_type: String! @index(exact)
+  offset: Int! @index(int)
+  size: Int! @index(int)
+  description: String
+  possible_values: [String]
+  parent_structure: GameStructure @reverse
+  observations: [FieldObservation]
+}
+
+# ==================== API MONITORING ====================
+type APICall {
+  call_id: String! @id
+  timestamp: DateTime! @index(day)
+  session_ref: DebugSession @reverse
+  function_ref: GameFunction @reverse
+  dll_name: String @index(exact)
+  function_name: String @index(exact)
+  parameters: String
+  return_value: String
+  call_duration_ms: Float
+  thread_id: String @index(exact)
+  process_id: Int @index(int)
+  stack_trace: [String]
+  context: GameContext
+}
+
+type CallPattern {
+  pattern_id: String! @id
+  pattern_name: String! @index(exact)
+  function_sequence: [String]
+  frequency: Int @index(int)
+  context_conditions: [String]
+  discovered_in_session: DebugSession
+  related_functions: [GameFunction] @reverse
+}
+
+# ==================== MEMORY ANALYSIS ====================
+type MemoryDump {
+  dump_id: String! @id
+  dump_timestamp: DateTime! @index(day)
+  session_ref: DebugSession @reverse
+  file_path: String! @index(exact)
+  dump_size: Int @index(int)
+  dump_type: String @index(exact)
+  process_id: Int @index(int)
+  memory_regions: [MemoryRegion]
+  structures_found: [GameStructure] @reverse
+  analysis_status: String @index(exact)
+}
+
+type MemoryRegion {
+  region_id: String! @id
+  start_address: String! @index(exact)
+  end_address: String! @index(exact)
+  size: Int! @index(int)
+  permissions: String @index(exact)
+  region_type: String @index(exact)
+  module_name: String @index(exact)
+  parent_dump: MemoryDump @reverse
+  interesting_patterns: [PatternMatch]
+}
+
+type PatternMatch {
+  match_id: String! @id
+  pattern_type: String! @index(exact)
+  confidence: Float! @index(float)
+  address: String! @index(exact)
+  data_sample: String
+  related_structure: GameStructure @reverse
+  parent_region: MemoryRegion @reverse
+}
+
+# ==================== NETWORK ANALYSIS ====================
+type NetworkPacket {
+  packet_id: String! @id
+  timestamp: DateTime! @index(day)
+  session_ref: DebugSession @reverse
+  direction: String! @index(exact)
+  packet_size: Int! @index(int)
+  packet_type: String @index(exact)
+  raw_data: String
+  parsed_data: String
+  source_port: Int @index(int)
+  dest_port: Int @index(int)
+  protocol: String @index(exact)
+  game_context: GameContext
+  related_api_calls: [APICall] @reverse
+}
+
+# ==================== GAME CONTEXT ====================
+type GameContext {
+  context_id: String! @id
+  player_level: Int @index(int)
+  player_class: String @index(exact)
+  current_area: String @index(exact)
+  player_position_x: Int @index(int)
+  player_position_y: Int @index(int)
+  game_state: String @index(exact)
+  inventory_state: String
+  active_skills: [String]
+  timestamp: DateTime! @index(day)
+}
+
+# ==================== GHIDRA INTEGRATION ====================
+type GhidraAnalysis {
+  analysis_id: String! @id
+  project_name: String! @index(exact)
+  function_ref: GameFunction @reverse
+  decompiled_code: String
+  assembly_listing: String
+  cross_references: [String]
+  analysis_timestamp: DateTime @index(day)
+  confidence: Float @index(float)
+  validation_notes: String
+}
+
+type GhidraStructure {
+  ghidra_struct_id: String! @id
+  project_name: String! @index(exact)
+  struct_name: String! @index(exact)
+  ghidra_definition: String
+  field_mappings: [String]
+  runtime_correlation: GameStructure @reverse
+  validation_status: String @index(exact)
+}
+
+# ==================== WINE DEBUG TRACES ====================
+type WineTrace {
+  trace_id: String! @id
+  timestamp: DateTime! @index(day)
+  debug_channel: String! @index(exact)
+  trace_level: String! @index(exact)
+  raw_message: String
+  parsed_data: String
+  function_ref: GameFunction @reverse
+  session_ref: DebugSession @reverse
+}
+
+# ==================== VALIDATION AND OBSERVATIONS ====================
+type MemoryValidation {
+  validation_id: String! @id
+  structure_ref: GameStructure @reverse
+  validation_timestamp: DateTime! @index(day)
+  validation_type: String! @index(exact)
+  sample_addresses: [String]
+  validation_result: String @index(exact)
+  confidence: Float @index(float)
+  notes: String
+}
+
+type ParameterObservation {
+  observation_id: String! @id
+  parameter_ref: FunctionParameter @reverse
+  observed_value: String
+  observation_timestamp: DateTime! @index(day)
+  context: GameContext
+  frequency: Int @index(int)
+}
+
+type FieldObservation {
+  observation_id: String! @id
+  field_ref: StructureField @reverse
+  observed_value: String
+  observation_timestamp: DateTime! @index(day)
+  memory_address: String @index(exact)
+  context: GameContext
+}
+
+# ==================== FINDINGS AND INSIGHTS ====================
 type Finding {
-  id: String! @id
-  type: String
-  severity: String
+  finding_id: String! @id
+  finding_type: String! @index(exact)
+  severity: String! @index(exact)
+  title: String! @index(fulltext)
+  description: String
   evidence: String
+  confidence: Float! @index(float)
+  discovery_timestamp: DateTime! @index(day)
+  session_ref: DebugSession @reverse
+  related_functions: [GameFunction] @reverse
+  related_structures: [GameStructure] @reverse
+  validation_status: String @index(exact)
+}
+
+# ==================== AUTOMATED DOCUMENTATION ====================
+type Documentation {
+  doc_id: String! @id
+  doc_type: String! @index(exact)
+  title: String! @index(fulltext)
+  content: String
+  generated_timestamp: DateTime! @index(day)
+  last_updated: DateTime @index(day)
+  auto_generated: Boolean! @index(bool)
+  confidence: Float @index(float)
+  source_sessions: [DebugSession] @reverse
+  related_functions: [GameFunction] @reverse
+  related_structures: [GameStructure] @reverse
+}
+
+# ==================== PROGRESS TRACKING ====================
+type AnalysisProgress {
+  progress_id: String! @id
+  component: String! @index(exact)
+  functions_analyzed: Int @index(int)
+  functions_documented: Int @index(int)
+  structures_identified: Int @index(int)
+  structures_validated: Int @index(int)
+  coverage_percentage: Float @index(float)
+  last_updated: DateTime! @index(day)
+  quality_score: Float @index(float)
 }

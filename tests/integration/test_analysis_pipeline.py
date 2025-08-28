@@ -20,6 +20,7 @@ TEST_CONFIG = {
         "mcp-coordinator": "http://localhost:8000",
         "analysis-engine": "http://localhost:8001",
         "ghidra-analysis": "http://localhost:8002",
+        "frida-analysis": "http://localhost:8003",
         "memory-forensics": "http://localhost:8004",
         "ai-analysis": "http://localhost:8005"
     },
@@ -177,6 +178,41 @@ class AnalysisPipelineTest:
                 await self.validate_static_analysis_results(analysis_results, sample_info)
                 
                 print(f"    ✓ Static analysis completed for {sample_name}")
+    
+    async def test_dynamic_analysis_pipeline(self):
+        """Test dynamic analysis pipeline"""
+        print("\\nTesting dynamic analysis pipeline...")
+        
+        # Only test simple binary for dynamic analysis (safer)
+        sample_info = self.test_samples["simple"]
+        
+        analysis_url = f"{TEST_CONFIG['services']['frida-analysis']}/analyze/dynamic"
+        
+        with open(sample_info["path"], "rb") as f:
+            files = {"binary": f}
+            data = {"analysis_timeout": 60}
+            
+            response = requests.post(analysis_url, files=files, data=data)
+            assert response.status_code == 200, f"Dynamic analysis submission failed: {response.text}"
+            
+            result = response.json()
+            analysis_id = result["analysis_id"]
+            
+            # Wait for completion
+            status = await self.wait_for_analysis_completion(
+                f"{TEST_CONFIG['services']['frida-analysis']}/analyze/status/{analysis_id}"
+            )
+            
+            # Get results
+            results_response = requests.get(
+                f"{TEST_CONFIG['services']['frida-analysis']}/analyze/result/{analysis_id}"
+            )
+            assert results_response.status_code == 200, "Failed to get dynamic analysis results"
+            
+            analysis_results = results_response.json()
+            self.analysis_results["simple_dynamic"] = analysis_results
+            
+            print("    ✓ Dynamic analysis completed")
     
     async def test_ghidra_decompilation(self):
         """Test Ghidra decompilation service"""

@@ -25,6 +25,7 @@ containers/
 ├── mcp-coordinator/    🧠 MCP orchestration hub  
 ├── analysis-engine/    ⚙️ Core binary analysis (Capstone, YARA, PE/ELF parsing)
 ├── ghidra-analysis/    🔍 Professional decompilation service
+├── frida-analysis/     🏃 Dynamic instrumentation and hooking
 ├── memory-forensics/   🧠 Advanced memory analysis and heap forensics
 ├── ai-analysis/        🤖 ML-driven triage and threat classification
 ├── network-monitor/    🌐 Network packet analysis
@@ -120,6 +121,7 @@ make health
 | MCP Coordinator | http://localhost:8000 | API orchestration |
 | Analysis Engine | http://localhost:8001 | Static binary analysis |
 | Ghidra Analysis | http://localhost:8002 | Decompilation service |
+| Frida Analysis | http://localhost:8003 | Dynamic analysis |
 | Memory Forensics | http://localhost:8004 | Memory analysis |
 | AI Analysis | http://localhost:8005 | ML-driven analysis |
 | VNC (Game) | vnc://localhost:5900 | Direct game view |

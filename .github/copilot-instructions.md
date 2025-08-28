@@ -2371,3 +2371,206 @@ This platform is production-ready for security research, malware analysis, game 
 - **Windows Native Support**: Low priority (Wine works well)
 
 This comprehensive memory analysis system represents significant progress in reverse engineering automation and provides a solid foundation for advanced game analysis and security research.
+
+## Wine Debug Strategy for Automated Reverse Engineering
+
+### Overview
+The platform implements a comprehensive Wine Debug strategy that enables Claude AI to automatically research and document Diablo 2 findings through the MCP protocol. This system builds complete understanding of the game over time, enabling generation of accurate C++ and assembly code with proper function names, variable names, and data structures.
+
+### Wine Debug Integration Architecture
+
+#### Enhanced d2-analysis Container
+- **Always-On Debug Mode**: D2 starts with `winedbg` attached by default
+- **Multi-Channel Debug**: Comprehensive Wine debug configuration (`+all,+dll,+ntdll,+kernel32,+d2client,+d2common,+d2net`)
+- **API Call Tracing**: Real-time monitoring of critical D2 functions (SendPacket, ReceivePacket, GetPlayerUnit, GetUnitStat, etc.)
+- **Automated Breakpoints**: Automatic breakpoint setting on D2Client.dll, D2Common.dll, D2Net.dll functions
+- **Memory Correlation**: Cross-reference Wine debug data with Ghidra static analysis
+
+#### Core Wine Debug Components
+
+**Enhanced Debug Startup** (`debug_d2.sh`):
+- Comprehensive Wine debug channel configuration
+- Automated script generation for winedbg breakpoints
+- Real-time log streaming and analysis pipeline
+- Background process management and cleanup
+
+**Wine API Monitor** (`wine_api_monitor.py`):
+- Real-time API call monitoring using strace and Wine relay
+- D2-specific function pattern recognition
+- Parameter capture and analysis
+- JSON structured output for downstream processing
+
+**Memory Dump Scheduler** (`memory_dump_scheduler.py`):
+- Periodic memory dumps (configurable intervals)
+- Event-triggered dumps for specific game states
+- Immediate analysis pipeline integration
+- Metadata generation and storage
+
+**Real-time Analyzer** (`realtime_analyzer.py`):
+- Live pattern recognition for game structures and events
+- WebSocket streaming for real-time monitoring (port 8766)
+- Metric calculation and performance tracking
+- Cross-correlation of multiple debug sources
+
+#### MCP Wine Debug Tools
+
+**8 Comprehensive MCP Tools** accessible through Claude AI:
+
+1. **`start_wine_debug_session`**: Initialize comprehensive debug sessions with configurable channels and breakpoints
+2. **`analyze_api_calls`**: Pattern analysis of function calls with frequency and temporal analysis
+3. **`correlate_memory_structures`**: Cross-correlation between memory dumps and Ghidra analysis
+4. **`monitor_function_parameters`**: Real-time parameter streaming with WebSocket support
+5. **`generate_function_documentation`**: AI-powered documentation generation with behavior analysis
+6. **`create_memory_pattern_signatures`**: Memory structure signature creation and validation
+7. **`validate_ghidra_analysis`**: Runtime validation of static analysis results
+8. **`export_dgraph_knowledge`**: Knowledge graph export and persistent storage
+
+#### Research Data Categories
+
+**Function Behavior Analysis**:
+- D2Client.dll functions (SendPacket, ReceivePacket, GetClientPlayer, Ordinal_10000, Ordinal_10054)
+- D2Common.dll functions (GetPlayerUnit, GetUnitStat, GetUnitX, GetUnitY, GetLevel, GetItemCode)
+- D2Net.dll functions (SendGamePacket, ReceiveGamePacket, InitializeNetwork)
+- D2Game.dll functions (GetPlayerData, UpdatePlayerStat, ProcessGameLogic)
+- Kernel32 monitoring (CreateFile, VirtualAlloc, LoadLibrary, GetProcAddress)
+
+**Memory Structure Discovery**:
+- Core game objects (Unit structures, PlayerData, StatList)
+- Network protocol structures (packet formats, headers)
+- Game state structures (inventory, skills, progression)
+- Memory allocation patterns and lifecycles
+
+**Network Protocol Analysis**:
+- Client-server communication patterns
+- Packet structure identification and validation
+- Protocol timing and synchronization analysis
+- Network error handling and recovery
+
+#### Automated Documentation Generation
+
+**AI-Powered Documentation System** (`automated_documentation_generator.py`):
+- Function behavior analysis using pattern recognition
+- Parameter analysis and type inference
+- Usage pattern detection and cross-reference mapping
+- Multiple output formats (Markdown, C++ headers, JSON)
+- Confidence scoring and validation tracking
+
+**Documentation Templates**:
+- Function documentation with signatures and behavior analysis
+- Structure documentation with field layouts and descriptions
+- API reference generation with cross-references
+- C++ header file generation for reverse engineering
+
+#### Wine-Ghidra Integration
+
+**Correlation System** (`wine_ghidra_integration.py`):
+- Function correlation with confidence scoring
+- Parameter count and behavior validation
+- Discrepancy detection between runtime and static analysis
+- Correlation result storage and tracking
+- Automated validation recommendations
+
+**Integration Pipeline**:
+1. **Runtime Data Processing**: Extract function calls and parameters from Wine debug
+2. **Static Analysis Correlation**: Match runtime data with Ghidra decompilation results
+3. **Confidence Calculation**: Score correlations based on multiple criteria
+4. **Discrepancy Analysis**: Identify mismatches between runtime and static analysis
+5. **Validation Pipeline**: Cross-validate findings across multiple sources
+
+#### Comprehensive Dgraph Schema
+
+**Knowledge Graph Storage** supporting complete game understanding:
+
+- **DebugSession**: Session management with comprehensive metadata
+- **GameFunction**: Complete function analysis with parameters, behavior, and documentation
+- **APICall**: Real-time API monitoring with context correlation
+- **MemoryDump**: Memory analysis with region mapping and pattern matching
+- **WineTrace**: Debug trace correlation with function references
+- **GhidraAnalysis**: Static analysis integration with validation status
+- **NetworkPacket**: Protocol analysis with game context correlation
+- **Documentation**: Auto-generated docs with confidence scoring and source tracking
+
+#### Automated Analysis Pipeline
+
+**Phase 1 - Data Collection**:
+- Continuous Wine debug monitoring across all channels
+- Real-time API call tracing with parameter capture
+- Scheduled and event-triggered memory dumping
+- Network packet capture and protocol analysis
+
+**Phase 2 - Pattern Recognition**:
+- Function behavior analysis using AI/ML techniques
+- Memory structure identification and validation
+- Network protocol reverse engineering
+- Cross-correlation of multiple data sources
+
+**Phase 3 - Knowledge Building**:
+- Dgraph storage with comprehensive relationship mapping
+- Confidence scoring and validation tracking
+- Progressive knowledge accumulation over time
+- Quality assurance through cross-validation
+
+**Phase 4 - Documentation Generation**:
+- Automated function documentation with behavior analysis
+- Structure documentation with field mappings
+- API reference generation with usage examples
+- C++ header file generation for reverse engineering
+
+#### Implementation Workflow
+
+**Session Initialization**:
+```bash
+# Start comprehensive Wine debug session
+docker exec d2-analysis /usr/local/bin/debug_d2.sh
+```
+
+**Claude AI Integration**:
+```python
+# MCP tool usage for automated analysis
+await mcp_tools.start_wine_debug_session("research_session_001")
+await mcp_tools.analyze_api_calls("research_session_001")
+await mcp_tools.correlate_memory_structures("/dumps/memory_001.dmp")
+await mcp_tools.generate_function_documentation("GetPlayerUnit")
+```
+
+**Validation and Documentation**:
+- Cross-validate findings between Wine, Ghidra, and memory analysis
+- Generate comprehensive documentation with confidence scores
+- Update knowledge graph with validated discoveries
+- Export reverse engineering artifacts and C++ headers
+
+#### Expected Outcomes
+
+**Short-term (1-3 months)**:
+- 200+ D2 functions identified and documented with behavior analysis
+- 50+ critical game structures reverse engineered with validation
+- Basic network protocol documentation with packet structures
+- Integrated analysis pipeline with all containers coordinated
+
+**Medium-term (3-6 months)**:
+- 500+ functions with complete documentation and cross-references
+- Complete memory layout understanding of critical game structures
+- Full network protocol with packet encryption and compression analysis
+- Automated analysis pipeline with minimal human intervention
+
+**Long-term (6+ months)**:
+- Complete reverse engineering with full game code structure understanding
+- Accurate C++ and assembly code generation with proper naming
+- Comprehensive documentation suite for educational and research use
+- Reusable framework applicable to other games and applications
+
+#### Quality Assurance and Validation
+
+**Validation Methods**:
+1. **Cross-Source Validation**: Wine debug ↔ Ghidra ↔ Memory analysis
+2. **Temporal Consistency**: Findings consistent across multiple sessions
+3. **Confidence Scoring**: AI-driven confidence calculation and tracking
+4. **Expert Review**: Periodic validation of high-impact discoveries
+
+**Accuracy Metrics**:
+- Function purpose identification accuracy (target: >90%)
+- Memory structure field validation rate (target: >85%)
+- Network protocol coverage completeness (target: >95%)
+- Documentation quality and accuracy assessment
+
+This Wine Debug strategy provides a comprehensive framework for automated reverse engineering that systematically builds knowledge over time, enabling complete understanding of Diablo 2's internal architecture through AI-powered analysis and documentation generation.
