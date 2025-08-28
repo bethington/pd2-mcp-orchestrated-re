@@ -36,5 +36,8 @@ docker-compose.override.yml
 # Archive directories (empty)
 data/archives/memory_dumps/
 
+# Memory dump output files (can be large and regenerated)
+data/outputs/memory_dumps/*.json
+
 # Game files (large binaries not suitable for git)
 data/pd2/
