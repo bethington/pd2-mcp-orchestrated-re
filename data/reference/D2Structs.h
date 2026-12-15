@@ -47,6 +47,14 @@ struct InventoryInfo
 	int nMaxYCells;
 };
 
+// Visual Studio C++ Pointer to Member Descriptor for virtual inheritance
+struct PMD 
+{
+	int mdisp;      // Member displacement (offset of member from base)
+	int pdisp;      // vbtable displacement (offset of vbtable from base, -1 if not virtual)
+	int vdisp;      // displacement within vbtable (offset within vbtable)
+};
+
 struct GameStructInfo
 {
 	BYTE _1[0x1B];					//0x00
@@ -566,6 +574,26 @@ struct ObjectPath {
 	//Leaving rest undefined, use Path
 };
 
+// Status effect structure (size: 0x8E = 142 bytes)
+struct StatusEffect {
+	DWORD dwStatusId;				//0x00 - Status effect ID
+	DWORD dwEffectType;				//0x04 - Effect type/category  
+	DWORD dwUnitId;					//0x08 - Unit ID this effect belongs to
+	DWORD _1[13];					//0x0C - Unknown fields
+	BYTE bValidFlag;				//0x3E - Validity flag (0 = invalid/expired)
+	BYTE _2[6];						//0x3F - Additional data
+	DWORD dwDuration;				//0x45 - Effect duration  
+	DWORD _3[2];					//0x49 - Unknown
+	DWORD dwLastUpdate;				//0x4D - Last update tick
+	BYTE _4[65];					//0x51 - Remaining data
+};
+
+// Status effect list node
+struct StatusEffectNode {
+	StatusEffect* pEffect;			//0x00 - Pointer to effect data
+	StatusEffectNode* pNext;		//0x04 - Next effect in list
+};
+
 struct UnitAny
 {
 	DWORD dwType;					//0x00
@@ -602,7 +630,9 @@ struct UnitAny
 	StatList *pStats;				//0x5C
 	Inventory *pInventory;			//0x60
 	Light *ptLight;					//0x64
-	DWORD _6[9];					//0x68
+	DWORD _6[5];					//0x68
+	StatusEffectNode *pStatusEffects;//0x78 - Linked list of status effects
+	DWORD _6b[3];					//0x7C
 	WORD wX;						//0x8C
 	WORD wY;						//0x8E
 	DWORD _7;						//0x90
@@ -708,10 +738,10 @@ struct Skill_t {
 /*
 Akara NPCEntry
 
-0   94 00 00 00 03 00 00 00  î.......
+0   94 00 00 00 03 00 00 00  ÔøΩ.......
 8   35 0D 44 0D 00 00 00 00  5.D.....
-10  00 00 B0 AA B0 6F 90 BD  ..∞™∞oêΩ
-18  B0 6F 00 00 00 00 00 00  ∞o......
+10  00 00 B0 AA B0 6F 90 BD  ..ÔøΩÔøΩÔøΩoÔøΩÔøΩ
+18  B0 6F 00 00 00 00 00 00  ÔøΩo......
 20  00 00 00 00 00 00 01     .......
 */
 // Thanks to Darawk for hooking me up with this preprocessor commands!
